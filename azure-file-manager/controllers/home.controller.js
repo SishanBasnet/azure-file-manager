@@ -1,8 +1,15 @@
+// class HomeController {
+//     index = (req, res) => {
+//         res.render("index");
+//     };
+// }
+
+// module.exports = new HomeController();
 
 class HomeController {
 
     index = (req, res) => {
-        res.send("Azure Cloud File Manager is running!");
+        res.redirect("/files");
     };
 
 }

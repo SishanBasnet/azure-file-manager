@@ -322,3 +322,242 @@ When continuing this project in another conversation, use this documentation as 
 Continue from the last completed lesson. Do not repeat completed lessons unless debugging or revision is required.
 
 Maintain a beginner-friendly teaching approach. Explain the purpose of every important code block, demonstrate implementation, test the result, and update this documentation after each completed lesson.
+
+
+
+## Lesson 3 — Azure Blob Storage Integration
+
+Status: Completed
+
+Topics covered:
+1. Understanding Azure SDK.
+2. Understanding BlobServiceClient.
+3. Understanding ContainerClient.
+4. Understanding BlockBlobClient.
+5. Understanding Azure connection strings.
+6. Configuring Azure credentials using dotenv.
+7. Creating azureBlob.service.js.
+8. Creating azure.controller.js.
+9. Registering the Azure status route.
+10. Testing Azure connectivity.
+
+Files created:
+- services/azureBlob.service.js
+- controllers/azure.controller.js
+
+Files updated:
+- routes/index.routes.js
+- .env
+
+Test endpoint:
+GET /azure/status
+
+Expected result:
+Azure Blob Storage connected successfully.
+
+Next lesson:
+Lesson 4 — Uploading Files to Azure Blob Storage.
+
+
+## Lesson 4 — Uploading Files to Azure Blob Storage
+
+Status: Completed
+
+Topics covered:
+1. Understanding Multer middleware.
+2. Receiving files using multipart/form-data.
+3. Using Multer memoryStorage().
+4. Understanding req.file.
+5. Creating a unique blob filename.
+6. Uploading files using Azure BlockBlobClient.
+7. Handling upload success and errors.
+
+Files created:
+- controllers/file.controller.js
+- routes/file.routes.js
+- views/files.ejs
+
+Files updated:
+- services/azureBlob.service.js
+
+Test endpoint:
+POST /files/upload
+
+Test result:
+Successfully uploaded a PNG image to Azure Blob Storage.
+
+Next lesson:
+Lesson 5 — Displaying Uploaded Files.
+
+
+# Project Progress Documentation
+
+## Lesson 5: Displaying Files from Azure Blob Storage
+
+### Objective
+Retrieve all uploaded files from Azure Blob Storage and display them dynamically on the CloudVault dashboard.
+
+### Implementation
+- Used Azure Blob SDK's `listBlobsFlat()` method to retrieve stored files.
+- Created the `listFiles()` function in `azureBlob.service.js`.
+- Retrieved file information, including:
+  - Blob name
+  - File size
+  - Content type
+  - Last modified date
+- Updated `getFiles()` in `file.controller.js` to retrieve the files and pass them to the EJS view.
+- Updated `files.ejs` to dynamically display uploaded files.
+- Added a total file counter.
+
+### Learning Outcomes
+- Understood how to retrieve blobs from Azure.
+- Learned how asynchronous functions work with `async` and `await`.
+- Learned how Express controllers pass data to EJS templates.
+- Understood how to dynamically render data using EJS loops and conditional statements.
+
+**Status: Completed**
+
+---
+
+## Lesson 6: Downloading Files from Azure Blob Storage
+
+### Objective
+Allow users to download files stored in the private Azure Blob Container through the CloudVault application.
+
+### Implementation
+- Created a `downloadFile()` function in `azureBlob.service.js`.
+- Used `getBlobClient()` to identify the requested blob.
+- Retrieved file properties using `getProperties()`.
+- Retrieved file contents using `downloadToBuffer()`.
+- Updated the file controller to retrieve files from Azure.
+- Configured HTTP response headers for file downloads:
+  - Content-Type
+  - Content-Disposition
+- Added a Download link to each file displayed on the dashboard.
+
+### Learning Outcomes
+- Understood how to retrieve individual blobs from Azure.
+- Learned how to transfer file data through an Express response.
+- Understood HTTP response headers used for file downloads.
+- Learned why private Azure containers should not be made publicly accessible just to enable downloads.
+
+**Status: Implementation completed; download testing pending.**
+
+---
+
+## Upcoming Lessons
+
+### Lesson 7: Deleting Files
+Implement the ability to delete selected files from Azure Blob Storage.
+
+### Lesson 8: Secure Temporary Links
+Implement Shared Access Signature (SAS) URLs to provide temporary and controlled access to private files.
+
+### Lesson 9: Application Testing
+Test all required features and handle possible errors.
+
+### Lesson 10: Final Documentation and Submission
+Prepare project screenshots, source code and the final PDF report.
+
+
+## Lesson 7: Delete Files from Azure Blob Storage
+
+### Objective
+To implement the file deletion functionality, allowing users to remove uploaded files from Azure Blob Storage through the CloudVault dashboard.
+
+### Implementation
+
+1. Created a `deleteFile()` function in `azureBlob.service.js`.
+2. Used `containerClient.getBlobClient()` to access the selected blob.
+3. Used Azure Blob Storage's `delete()` method to remove the file.
+4. Exported the deletion function from the Azure service.
+5. Connected the service function to the `file.controller.js` controller.
+6. Implemented a POST route `/files/delete/:filename`.
+7. Added a Delete button to the CloudVault dashboard.
+8. Added a confirmation prompt to prevent accidental deletion.
+9. Styled the Download and Delete buttons consistently.
+
+### Workflow
+
+1. User clicks the Delete button.
+2. Browser displays a confirmation message.
+3. Express receives the POST request.
+4. Controller retrieves the filename.
+5. Azure service deletes the selected blob.
+6. Application redirects the user to the files dashboard.
+7. Dashboard displays the updated file list.
+
+### Learning Outcomes
+
+- Understood how to delete blobs using the Azure Blob Storage SDK.
+- Learned how controllers communicate with service functions.
+- Practiced handling POST requests in Express.
+- Implemented browser confirmation before destructive actions.
+- Improved the user interface with consistent button styling.
+
+### Status
+Completed and tested successfully.
+
+# CloudVault – Development Progress Tracker
+
+**Project:** Azure Cloud File Manager  
+**Technology:** Node.js, Express.js, EJS, Azure Blob Storage  
+**Project Location:** `D:\mern file manager\azure-file-manager`
+
+## Completed Lessons
+
+| Lesson | Topic | Status |
+|---|---|---|
+| 1 | Node.js and Express Setup | Complete |
+| 2 | MVC Architecture and Routing | Complete |
+| 3 | Azure Blob Storage Connection | Complete |
+| 4 | File Upload to Azure | Complete |
+| 5 | Display Files from Azure | Complete |
+| 6 | Download Files | Implemented; final test confirmation pending |
+| 7 | Delete Files from Azure | Complete and tested |
+| 8 | Generate Temporary SAS Sharing Links | Partially complete |
+
+## Lesson 8 – Secure Temporary Sharing Links (SAS)
+
+**Status: COMPLETED AND TESTED**
+
+### Implementation
+- Configured Azure Storage Shared Key authentication.
+- Implemented `generateShareLink()` in `azureBlob.service.js`.
+- Configured read-only SAS permissions.
+- Set temporary link expiration to 15 minutes.
+- Restricted SAS links to HTTPS.
+- Implemented the `shareFile` controller.
+- Created the `/files/share/:filename` route.
+- Added a Share button to the CloudVault dashboard.
+- Implemented JavaScript clipboard functionality.
+
+### Testing
+- Successfully generated SAS URLs.
+- Opened shared files in an incognito browser.
+- Confirmed access without Azure login.
+- Confirmed the Share button copies the generated link successfully.
+
+**Result:** Secure temporary file sharing is implemented and working.
+
+**Next Lesson:** Final feature verification and project security review.
+
+## Lesson 9 – Final Feature Verification
+
+**Status: COMPLETED**
+
+### Download Testing
+- Uploaded a sample file.
+- Downloaded the file through the CloudVault dashboard.
+- Confirmed the downloaded file works correctly.
+
+### Core Feature Verification
+- Azure connection: Successful.
+- Upload: Successful.
+- File listing: Successful.
+- Download: Successful.
+- Delete: Successful.
+- SAS sharing: Successful.
+- Clipboard copying: Successful.
+
+**Result:** All six required core file-management features have been implemented and tested.

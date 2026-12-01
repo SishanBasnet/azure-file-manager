@@ -1,0 +1,503 @@
+
+/* General Reset */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: Arial, Helvetica, sans-serif;
+    background: #f5f7fb;
+    color: #202b3c;
+    display: flex;
+    min-height: 100vh;
+}
+
+/* Sidebar */
+.sidebar {
+    width: 250px;
+    min-height: 100vh;
+    background: #ffffff;
+    border-right: 1px solid #e8edf3;
+    padding: 30px 20px;
+    display: flex;
+    flex-direction: column;
+    flex-shrink: 0;
+}
+
+.logo {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-size: 22px;
+    font-weight: bold;
+    color: #1769aa;
+    margin-bottom: 55px;
+}
+
+.logo-icon {
+    font-size: 30px;
+}
+
+.menu-label {
+    font-size: 11px;
+    color: #9ba6b5;
+    font-weight: bold;
+    letter-spacing: 1.5px;
+    margin-bottom: 15px;
+}
+
+nav {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.nav-link {
+    text-decoration: none;
+    color: #687589;
+    padding: 13px 15px;
+    border-radius: 8px;
+    font-size: 14px;
+    display: flex;
+    gap: 13px;
+    align-items: center;
+}
+
+.nav-link span {
+    font-size: 18px;
+}
+
+.nav-link:hover,
+.nav-link.active {
+    background: #eaf3ff;
+    color: #1769aa;
+    font-weight: bold;
+}
+
+.storage-card {
+    margin-top: auto;
+    margin-bottom: 25px;
+    background: #f3f7fc;
+    border-radius: 12px;
+    padding: 18px;
+}
+
+.storage-icon {
+    font-size: 26px;
+    color: #1769aa;
+    margin-bottom: 12px;
+}
+
+.storage-card h3 {
+    font-size: 14px;
+    margin-bottom: 8px;
+}
+
+.storage-card p {
+    font-size: 12px;
+    color: #8490a1;
+    line-height: 1.6;
+    margin-bottom: 15px;
+}
+
+.storage-bar {
+    height: 6px;
+    background: #dce5f0;
+    border-radius: 10px;
+    overflow: hidden;
+    margin-bottom: 10px;
+}
+
+.storage-bar div {
+    width: 35%;
+    height: 100%;
+    background: #1769aa;
+}
+
+.storage-card small {
+    color: #8490a1;
+    font-size: 11px;
+}
+
+.sidebar-footer {
+    border-top: 1px solid #edf0f5;
+    padding-top: 20px;
+    color: #687589;
+    font-size: 14px;
+}
+
+/* Main Content */
+.main-content {
+    flex: 1;
+    padding: 35px 55px;
+    min-width: 0;
+}
+
+.topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 30px;
+}
+
+.breadcrumb {
+    color: #9ba6b5;
+    font-size: 12px;
+    margin-bottom: 8px;
+}
+
+.topbar h2 {
+    font-size: 25px;
+}
+
+.profile {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 14px;
+}
+
+.avatar {
+    width: 38px;
+    height: 38px;
+    background: #1769aa;
+    color: white;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    font-weight: bold;
+}
+
+/* Welcome Banner */
+.welcome {
+    background: linear-gradient(120deg, #155da5, #3989d5);
+    color: white;
+    border-radius: 15px;
+    padding: 35px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 30px;
+}
+
+.welcome h1 {
+    font-size: 25px;
+    margin-bottom: 12px;
+}
+
+.welcome p {
+    font-size: 14px;
+    color: #e1efff;
+}
+
+.welcome-icon {
+    font-size: 75px;
+    opacity: 0.8;
+}
+
+/* Upload and Files Sections */
+.upload-section,
+.files-section {
+    background: white;
+    border: 1px solid #e9edf3;
+    border-radius: 12px;
+    padding: 25px;
+    margin-bottom: 25px;
+}
+
+.section-heading h2,
+.files-heading h2 {
+    font-size: 18px;
+    margin-bottom: 8px;
+}
+
+.section-heading p,
+.files-heading p {
+    color: #8994a5;
+    font-size: 13px;
+}
+
+/* Upload Area */
+.upload-area {
+    border: 2px dashed #cbd9e8;
+    border-radius: 10px;
+    padding: 35px 15px;
+    text-align: center;
+    margin-top: 22px;
+    background: #fbfdff;
+}
+
+.upload-icon {
+    width: 55px;
+    height: 55px;
+    background: #eaf3ff;
+    color: #1769aa;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    font-size: 30px;
+    margin: 0 auto 15px;
+}
+
+.upload-area h3 {
+    font-size: 16px;
+    margin-bottom: 8px;
+}
+
+.upload-area p {
+    color: #8994a5;
+    font-size: 13px;
+    margin-bottom: 18px;
+}
+
+.upload-area input {
+    display: block;
+    margin: 0 auto 20px;
+    max-width: 100%;
+}
+
+.primary-button {
+    background: #1769aa;
+    color: white;
+    border: none;
+    border-radius: 7px;
+    padding: 12px 22px;
+    font-size: 13px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+.primary-button:hover {
+    background: #10558e;
+}
+
+/* File List */
+.files-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.file-count {
+    background: #eaf3ff;
+    color: #1769aa;
+    padding: 7px 13px;
+    border-radius: 20px;
+    font-size: 12px;
+}
+
+.empty-state {
+    text-align: center;
+    padding: 45px 10px;
+}
+
+.empty-icon {
+    font-size: 48px;
+    margin-bottom: 15px;
+}
+
+.empty-state h3 {
+    font-size: 16px;
+    margin-bottom: 8px;
+}
+
+.empty-state p {
+    color: #8994a5;
+    font-size: 13px;
+}
+
+/* Footer */
+footer {
+    text-align: center;
+    padding: 15px;
+    color: #9ba6b5;
+    font-size: 12px;
+}
+
+/* Responsive Design */
+@media (max-width: 850px) {
+    .sidebar {
+        width: 190px;
+    }
+
+    .main-content {
+        padding: 25px;
+    }
+}
+
+@media (max-width: 600px) {
+    body {
+        display: block;
+    }
+
+    .sidebar {
+        width: 100%;
+        min-height: auto;
+    }
+
+    .logo {
+        margin-bottom: 20px;
+    }
+
+    .storage-card,
+    .sidebar-footer {
+        display: none;
+    }
+
+    .main-content {
+        padding: 20px;
+    }
+
+    .welcome h1 {
+        font-size: 20px;
+    }
+
+    .welcome-icon {
+        font-size: 45px;
+    }
+}
+.file-list {
+    display: grid;
+    gap: 15px;
+    margin-top: 20px;
+}
+
+.file-item {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    padding: 18px;
+    border: 1px solid #e5e7eb;
+    border-radius: 10px;
+    background: white;
+}
+
+.file-icon {
+    font-size: 32px;
+}
+
+.file-details h3 {
+    margin: 0 0 8px;
+    word-break: break-word;
+}
+
+.file-details p {
+    margin: 5px 0;
+    color: #666;
+    font-size: 13px;
+}
+
+
+
+/* File Action Buttons */
+.file-actions {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-left: auto;
+    flex-shrink: 0;
+}
+
+.file-actions form {
+    margin: 0;
+}
+
+/* Common Button Styling */
+.download-button,
+.delete-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    min-width: 90px;
+    height: 38px;
+    padding: 0 15px;
+
+    border-radius: 7px;
+    font-family: Arial, Helvetica, sans-serif;
+    font-size: 13px;
+    font-weight: 600;
+
+    cursor: pointer;
+    text-decoration: none;
+    white-space: nowrap;
+    transition: all 0.2s ease;
+}
+
+/* Download Button */
+.download-button {
+    background-color: #2563eb;
+    color: #ffffff;
+    border: 1px solid #2563eb;
+}
+
+.download-button:hover {
+    background-color: #1d4ed8;
+    border-color: #1d4ed8;
+}
+
+/* Delete Button */
+.delete-button {
+    background-color: #ffffff;
+    color: #dc2626;
+    border: 1px solid #fecaca;
+}
+
+.delete-button:hover {
+    background-color: #fef2f2;
+    border-color: #dc2626;
+}
+
+/* Keyboard Accessibility */
+.download-button:focus-visible,
+.delete-button:focus-visible {
+    outline: 3px solid #93c5fd;
+    outline-offset: 2px;
+}
+
+/* Responsive File Layout */
+@media (max-width: 600px) {
+    .file-item {
+        flex-wrap: wrap;
+    }
+
+    .file-details {
+        flex: 1;
+        min-width: 150px;
+    }
+
+    .file-actions {
+        width: 100%;
+        margin-left: 45px;
+        flex-wrap: wrap;
+    }
+}
+
+/* Share Button */
+.share-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    height: 38px;
+    padding: 0 14px;
+    border: 1px solid #bfdbfe;
+    border-radius: 7px;
+    background: #eff6ff;
+    color: #2563eb;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: 0.2s ease;
+}
+
+.share-button:hover {
+    background: #dbeafe;
+}
+
+.share-button:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
