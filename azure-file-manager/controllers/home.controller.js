@@ -6,10 +6,15 @@
 
 // module.exports = new HomeController();
 
+
 class HomeController {
 
     index = (req, res) => {
-        res.redirect("/files");
+        if (req.session.userId) {
+            return res.redirect("/files");
+        }
+
+        return res.redirect("/auth/login");
     };
 
 }
