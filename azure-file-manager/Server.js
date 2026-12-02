@@ -8,6 +8,10 @@ dotenv.config();
 
 const { pool, connectDB } = require("./config/db");
 const app = express();
+
+// Trust Azure App Service reverse proxy
+app.set("trust proxy", 1);
+
 const PORT = process.env.PORT || 5000;
 
 // Import routes
@@ -31,11 +35,11 @@ app.use(session({
     saveUninitialized: false,
 
     cookie: {
-        maxAge: 1000 * 60 * 60 * 24, // 24 hours
-        httpOnly: true,
-        secure: false, // Local development only
-        sameSite: "lax"
-    }
+    maxAge: 1000 * 60 * 60 * 24,
+    httpOnly: true,
+    secure: process.env.NODE_ENV === "production",
+    sameSite: "lax"
+}
 }));
 
 
