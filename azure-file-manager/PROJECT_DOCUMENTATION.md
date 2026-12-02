@@ -561,3 +561,143 @@ Completed and tested successfully.
 - Clipboard copying: Successful.
 
 **Result:** All six required core file-management features have been implemented and tested.
+
+
+---
+
+# Lesson 11: User Authentication and Account Management
+
+## 1. Objective
+
+The objective of this lesson was to implement a secure user authentication system for CloudVault using Azure Database for PostgreSQL.
+
+The authentication system allows users to register, verify their email addresses, log in, manage authenticated sessions, and securely log out.
+
+## 2. Tools and Technologies
+
+- Node.js
+- Express.js
+- PostgreSQL
+- Azure Database for PostgreSQL Flexible Server
+- bcryptjs
+- Nodemailer
+- Gmail SMTP
+- express-session
+- connect-pg-simple
+- EJS
+- HTML and CSS
+
+## 3. Database Implementation
+
+Created an Azure PostgreSQL database named `cloudvault`.
+
+Two main tables were created:
+
+### Users Table
+
+Stores registered user information.
+
+Fields:
+- id: Unique user identifier
+- name: User's full name
+- email: Unique email address
+- password_hash: Hashed password
+- is_verified: Email verification status
+- created_at: Account creation timestamp
+
+### Email OTP Table
+
+Stores temporary email verification information.
+
+Fields:
+- id: Unique OTP record identifier
+- user_id: Associated user identifier
+- otp_hash: Hashed verification code
+- expires_at: OTP expiration time
+- attempts: Number of verification attempts
+- created_at: Record creation timestamp
+
+## 4. Registration and Email Verification
+
+Implemented a registration system that:
+
+1. Accepts the user's name, email, and password.
+2. Validates the registration information.
+3. Hashes the password using bcrypt.
+4. Generates a six-digit OTP.
+5. Stores the hashed OTP in PostgreSQL.
+6. Sends the OTP through Gmail SMTP.
+7. Verifies the OTP entered by the user.
+8. Activates the account after successful verification.
+
+OTP expiration and verification attempt restrictions were implemented.
+
+## 5. Login and Session Management
+
+Implemented login functionality using bcrypt password comparison.
+
+After successful authentication:
+- A new user session is generated.
+- User ID, name, and email are stored in the session.
+- Session data is stored in PostgreSQL.
+- The user is redirected to the file dashboard.
+
+The application uses Express Session and connect-pg-simple for PostgreSQL-backed session storage.
+
+## 6. Protected Routes
+
+Created authentication middleware to protect file management routes.
+
+The middleware checks whether a valid authenticated session exists.
+
+Unauthenticated users are redirected to the login page.
+
+Protected operations include:
+- Viewing uploaded files
+- Uploading files
+- Downloading files
+- Deleting files
+- Generating temporary sharing links
+
+## 7. Logout Functionality
+
+Implemented logout functionality that:
+
+1. Destroys the user's server-side session.
+2. Clears the session cookie.
+3. Redirects the user to the login page.
+
+## 8. Testing
+
+The following tests were performed:
+
+| Test | Expected Result | Status |
+|---|---|---|
+| User registration | Account created | Passed |
+| Email OTP delivery | OTP received by email | Passed |
+| OTP verification | Account activated | Passed |
+| User login | Successful login | Passed |
+| Session creation | Session stored in PostgreSQL | Passed |
+| Protected dashboard | Unauthenticated access blocked | Passed |
+| Logout | Session destroyed | Passed |
+| Access after logout | Redirected to login | Passed |
+
+## 9. Learning Outcomes
+
+Through this lesson, the following concepts were learned:
+
+- Connecting Node.js applications to Azure PostgreSQL.
+- Designing relational database tables.
+- Password hashing and verification.
+- Email-based OTP authentication.
+- Managing user sessions.
+- Protecting Express routes using middleware.
+- Implementing secure logout functionality.
+
+## 10. Current Project Status
+
+The authentication and session management system has been implemented and tested.
+
+**Next Development Phase:** Implement user-specific file ownership and access control to ensure that each user can only access and manage their own files.
+
+---

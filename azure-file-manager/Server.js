@@ -1,21 +1,43 @@
 
 const express = require("express");
 const dotenv = require("dotenv");
+const session = require("express-session");
+const pgSession = require("connect-pg-simple")(session);
 
 dotenv.config();
 
-const connectDB = require("./config/db");
-
+const { pool, connectDB } = require("./config/db");
 const app = express();
 const PORT = process.env.PORT || 5000;
 
 // Import routes
 const indexRoutes = require("./routes/index.routes");
 const fileRoutes = require("./routes/file.routes");
-
+const authRoutes = require("./routes/auth.routes");
 // Middleware
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
+
+// Session configuration
+app.use(session({
+    store: new pgSession({
+        pool: pool,
+        createTableIfMissing: true
+    }),
+
+    secret: process.env.SESSION_SECRET,
+
+    resave: false,
+    saveUninitialized: false,
+
+    cookie: {
+        maxAge: 1000 * 60 * 60 * 24, // 24 hours
+        httpOnly: true,
+        secure: false, // Local development only
+        sameSite: "lax"
+    }
+}));
+
 
 // View engine
 app.set("view engine", "ejs");
@@ -26,6 +48,7 @@ app.use(express.static("public"));
 // Routes
 app.use("/", indexRoutes);
 app.use("/files", fileRoutes);
+app.use("/auth", authRoutes);
 
 // Start application after database connection
 const startServer = async () => {
