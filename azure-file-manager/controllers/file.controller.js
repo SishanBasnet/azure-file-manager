@@ -1,149 +1,204 @@
+
+const { pool } = require("../config/db");
+
 const {
     uploadFile: uploadToAzure,
-    listFiles: getAzureFiles,
     downloadFile: downloadFromAzure,
     deleteFile: deleteFromAzure,
     generateShareLink: createShareLink
 } = require("../services/azureBlob.service");
 
-
 class FileController {
 
-    
-// Display files stored in Azure
-// Display files stored in Azure
-getFiles = async (req, res) => {
-    try {
-        const files = await getAzureFiles();
+    // Display only the logged-in user's files
+    getFiles = async (req, res) => {
+        try {
+            const userId = req.session.userId;
 
-        res.render("files", {
-            files: files,
-            totalFiles: files.length
-        });
+            const result = await pool.query(
+                `SELECT
+                    blob_name AS name,
+                    original_name,
+                    size,
+                    content_type AS "contentType",
+                    created_at AS "lastModified"
+                 FROM files
+                 WHERE user_id = $1
+                 ORDER BY created_at DESC`,
+                [userId]
+            );
 
-    } catch (error) {
-        console.error("File listing error:", error);
+            return res.render("files", {
+                files: result.rows,
+                totalFiles: result.rows.length,
+                userName: req.session.userName
+            });
 
-        res.status(500).send(
-            "Unable to retrieve files from Azure Blob Storage."
-        );
-    }
-};
+        } catch (error) {
+            console.error("File listing error:", error);
+            return res.status(500).send(
+                "Unable to retrieve your files."
+            );
+        }
+    };
 
-
-    // Handle file upload
+    // Upload a file to Azure and save its ownership in PostgreSQL
     upload = async (req, res) => {
         try {
+
             if (!req.file) {
-                return res.status(400).json({
-                    success: false,
-                    message: "Please select a file."
-                });
+                return res.redirect("/files");
             }
+
+            const userId = req.session.userId;
 
             const result = await uploadToAzure(req.file);
 
-            return res.status(201).json({
-                success: true,
-                message: "File uploaded successfully!",
-                data: result
-            });
+            await pool.query(
+                `INSERT INTO files
+                    (user_id, blob_name, original_name, size, content_type)
+                 VALUES ($1, $2, $3, $4, $5)`,
+                [
+                    userId,
+                    result.blobName,
+                    result.originalName,
+                    result.size,
+                    result.contentType
+                ]
+            );
+
+            return res.redirect(303, "/files");
 
         } catch (error) {
             console.error("File upload error:", error);
 
-            return res.status(500).json({
-                success: false,
-                message: "Unable to upload file."
-            });
+            return res.status(500).send(
+                "Unable to upload file. Please try again."
+            );
         }
     };
 
-    // Download a file from Azure Blob Storage
-downloadFile = async (req, res) => {
-    try {
-        // Get the filename from the URL
-        const filename = req.params.filename;
+    // Download a file after checking ownership
+    downloadFile = async (req, res) => {
+        try {
+            const filename = req.params.filename;
+            const userId = req.session.userId;
 
-        // Retrieve the file from Azure
-        const file = await downloadFromAzure(filename);
+            const result = await pool.query(
+                `SELECT blob_name, original_name
+                 FROM files
+                 WHERE blob_name = $1 AND user_id = $2`,
+                [filename, userId]
+            );
 
-        // Set response headers
-        res.setHeader(
-            "Content-Type",
-            file.contentType
-        );
+            if (result.rows.length === 0) {
+                return res.status(404).send("File not found.");
+            }
 
-        res.setHeader(
-            "Content-Disposition",
-            `attachment; filename="${filename.replace(/["\\]/g, "_")}"`
-        );
+            const fileRecord = result.rows[0];
+            const file = await downloadFromAzure(fileRecord.blob_name);
 
-        // Send the file to the browser
-        res.send(file.buffer);
+            res.setHeader("Content-Type", file.contentType);
 
-    } catch (error) {
-        console.error("File download error:", error);
+            res.setHeader(
+                "Content-Disposition",
+                `attachment; filename="${fileRecord.original_name.replace(/["\\]/g, "_")}"`
+            );
 
-        if (error.statusCode === 404) {
-            return res.status(404).send("File not found.");
+            return res.send(file.buffer);
+
+        } catch (error) {
+            console.error("File download error:", error);
+
+            if (error.statusCode === 404) {
+                return res.status(404).send("File not found.");
+            }
+
+            return res.status(500).send(
+                "Unable to download file."
+            );
         }
+    };
 
-        res.status(500).send("Unable to download file.");
-    }
-};
+    // Delete a file after checking ownership
+    deleteFile = async (req, res) => {
+        try {
+            const filename = req.params.filename;
+            const userId = req.session.userId;
 
-    // Delete a file from Azure Blob Storage
-deleteFile = async (req, res) => {
-    try {
-        // Get the filename from the URL
-        const filename = req.params.filename;
+            const result = await pool.query(
+                `SELECT blob_name
+                 FROM files
+                 WHERE blob_name = $1 AND user_id = $2`,
+                [filename, userId]
+            );
 
-        // Delete the file from Azure
-        const result = await deleteFromAzure(filename);
+            if (result.rows.length === 0) {
+                return res.status(404).send("File not found.");
+            }
 
-        // Redirect back to the files dashboard
-        return res.redirect("/files");
+            await deleteFromAzure(result.rows[0].blob_name);
 
-    } catch (error) {
-        console.error("File deletion error:", error);
+            await pool.query(
+                `DELETE FROM files
+                 WHERE blob_name = $1 AND user_id = $2`,
+                [filename, userId]
+            );
 
-        if (error.statusCode === 404) {
-            return res.status(404).send("File not found.");
+            return res.redirect("/files");
+
+        } catch (error) {
+            console.error("File deletion error:", error);
+
+            if (error.statusCode === 404) {
+                return res.status(404).send("File not found.");
+            }
+
+            return res.status(500).send(
+                "Unable to delete file."
+            );
         }
+    };
 
-        return res.status(500).send(
-            "Unable to delete file from Azure Blob Storage."
-        );
-    }
-};
+    // Generate a temporary sharing link after checking ownership
+    shareFile = async (req, res) => {
+        try {
+            const filename = req.params.filename;
+            const userId = req.session.userId;
 
-// Generate a temporary sharing link
-shareFile = async (req, res) => {
-    try {
-        // Get the filename from the URL
-        const filename = req.params.filename;
+            const result = await pool.query(
+                `SELECT blob_name
+                 FROM files
+                 WHERE blob_name = $1 AND user_id = $2`,
+                [filename, userId]
+            );
 
-        // Generate the temporary SAS link
-        const result = await createShareLink(filename);
+            if (result.rows.length === 0) {
+                return res.status(404).json({
+                    success: false,
+                    message: "File not found."
+                });
+            }
 
-        // Return the sharing link
-        return res.json({
-            success: true,
-            message: "Temporary sharing link generated successfully!",
-            data: result
-        });
+            const shareLink = await createShareLink(
+                result.rows[0].blob_name
+            );
 
-    } catch (error) {
-        console.error("File sharing error:", error);
+            return res.json({
+                success: true,
+                message: "Temporary sharing link generated successfully!",
+                data: shareLink
+            });
 
-        return res.status(500).json({
-            success: false,
-            message: "Unable to generate sharing link."
-        });
-    }
-};
+        } catch (error) {
+            console.error("File sharing error:", error);
 
+            return res.status(500).json({
+                success: false,
+                message: "Unable to generate sharing link."
+            });
+        }
+    };
 }
 
 module.exports = new FileController();

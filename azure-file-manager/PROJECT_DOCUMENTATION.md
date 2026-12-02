@@ -701,3 +701,35 @@ The authentication and session management system has been implemented and tested
 **Next Development Phase:** Implement user-specific file ownership and access control to ensure that each user can only access and manage their own files.
 
 ---
+## Lesson 12: Multi-User File Management and Security
+
+### Objective
+Implement user-specific file management so that each registered CloudVault user can access and manage only their own files.
+
+### Implementation
+- Created a `files` table in Azure Database for PostgreSQL.
+- Linked each file record to its owner using `user_id`.
+- Saved uploaded file metadata in PostgreSQL.
+- Stored actual files in Azure Blob Storage.
+- Updated file listing to retrieve records belonging only to the logged-in user.
+- Added ownership verification before downloading, deleting, or generating sharing links.
+- Implemented automatic redirection to the dashboard after successful uploads.
+
+### Security Testing
+
+| Test | Result |
+|---|---|
+| User-specific file listing | Passed |
+| Unauthorized file download | Passed |
+| Unauthorized file deletion | Passed |
+| Unauthorized sharing-link generation | Passed |
+
+### Learning Outcomes
+- Understood relationships between users and files in PostgreSQL.
+- Learned how to enforce file ownership using SQL queries.
+- Understood how authentication and authorization protect cloud resources.
+- Learned how PostgreSQL metadata and Azure Blob Storage work together.
+- Implemented multi-user file isolation.
+
+### Conclusion
+CloudVault now supports multiple users with separate file collections. Each user can manage their own files without accessing another user's files through the application's protected operations.
